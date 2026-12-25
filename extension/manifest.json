@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "听课伴侣 · 内蒙古会计继续教育",
+  "description": "正保课程顺序连播，可选 AI 做题或网页搜题。支持自动交卷、记录错题和未通过时重考，通过后继续下一科。非官方工具。",
+  "version": "1.10.19",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://jxjy.chinaacc.com/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "content_scripts": [{
+    "matches": ["https://jxjy.chinaacc.com/exam/getExamNew*"],
+    "js": ["exam-overlay.js"],
+    "run_at": "document_end"
+  }],
+  "background": { "service_worker": "worker.js" },
+  "action": {
+    "default_title": "听课伴侣",
+    "default_popup": "popup.html"
+  }
+}

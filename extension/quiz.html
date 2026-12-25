@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自动做题 · 听课伴侣</title>
+<style>
+  *{box-sizing:border-box}
+  body{max-width:640px;margin:auto;padding:20px;color:#163931;background:#f4f8f5;font:14px/1.6 "Microsoft YaHei",sans-serif}
+  header,.row,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  h1{font-size:23px;margin:0}
+  p{margin:6px 0 10px;overflow-wrap:anywhere}
+  small,#target{font-size:12px;color:#506a61;overflow-wrap:anywhere}
+  details,article{background:white;padding:13px 16px;margin:12px 0;border:1px solid #d6e4db;border-radius:14px}
+  summary{cursor:pointer;font-weight:bold}
+  summary::after{content:'展开';font-size:12px;color:#087466}
+  details[open] summary::after{content:'收起'}
+  label{display:block;margin-top:9px}
+  input,select,button{font:inherit;accent-color:#087466}
+  input:not([type=checkbox],[type=radio]),select{display:block;width:100%;padding:7px 9px;border:1px solid #b8cec3;border-radius:7px;background:white;color:#163931}
+  [hidden]{display:none!important}
+  #loadModels{white-space:nowrap}
+  #catalog{margin-top:8px}
+  #attempts{font-weight:bold;color:#08695c}
+  input[readonly]{color:#526a62;background:#f4f8f5}
+  button{cursor:pointer;border:0;border-radius:9px;font-weight:bold;color:#075c52;background:#deefe8;padding:8px 13px}
+  button:disabled{opacity:.5;cursor:default}
+  #run{width:100%;background:#087466;color:#fff;padding:11px}
+  #pause,#stop{white-space:nowrap}
+  #stop{background:#f8e2da;color:#8e361c}
+  #controls{position:sticky;top:0;background:#f4f8f5;padding:8px 0 2px;border-bottom:1px solid #d6e4db}
+  #controls .row{gap:6px}
+  #extra{margin-top:7px}
+  #extra button{flex:1}
+  #submitOptions{background:#e6f2ec;padding:9px 12px;border-radius:10px;margin-top:12px}
+  #submitOptions label:first-child{margin-top:0}
+  #controls button{padding-inline:10px}
+  #run:disabled{opacity:.75}
+  #forget{background:none;font-size:12px;padding:0}
+  #save{background:#087466;color:white}
+  #settings .row{gap:6px;flex-wrap:wrap}
+  #catalog select{flex:1;min-width:0}
+  #connection{font-weight:bold;margin-bottom:0}
+  #connection:empty{display:none}
+  #status{font-weight:bold;margin:14px 0 6px}
+  [data-error=true]{color:#933d1c}
+  article div{overflow-wrap:anywhere;color:#526a62}
+  article b{color:#087466}
+  article strong{display:block;margin-top:8px}
+  article .chosen{color:#075c52;background:#e4f5ed;font-weight:bold}
+  article details{border:0;border-top:1px solid #d6e4db;border-radius:0;margin:10px 0 0;padding:8px 0 0;font-size:13px}
+  a{color:#07685b;text-underline-offset:3px;overflow-wrap:anywhere}
+  article a{display:block;margin-top:6px}
+  article blockquote{border-left:3px solid #71af9f;margin:8px 0;padding-left:10px}
+  #list:empty{display:none}
+</style>
+<header><h1>自动做题</h1><button id="read">重新读取本页</button></header>
+<p id="target">正在识别当前页…</p>
+<p id="attempts" hidden></p>
+<details id="notebook">
+  <summary id="bookTitle">本机错题本</summary>
+  <div id="mistakes"></div>
+  <button id="clearBook" hidden>清空本机错题本</button>
+</details>
+<div class="row">
+  <label><input id="ai" type="radio" name="method" checked> AI 做题</label>
+  <label><input id="web" type="radio" name="method"> 搜题（无需密钥）</label>
+</div>
+<details id="settings" open>
+  <summary><span id="settingsTitle">模型设置</span></summary>
+  <label>AI 服务<select id="provider">
+    <option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option>
+    <option value="opencode-go">OpenCode Go</option>
+    <option value="custom">自定义 · 兼容 OpenAI Chat Completions</option>
+  </select></label>
+  <label>完整接口地址<input id="url" type="url" placeholder="https://example.com/v1/chat/completions" spellcheck="false"></label>
+  <label>模型名称<input id="model" autocomplete="off" spellcheck="false"></label>
+  <div id="catalog" hidden>
+    <div class="row"><select id="goModels" aria-label="OpenCode Go 模型列表"></select><button id="loadModels">拉取模型</button></div>
+    <small id="modelStatus" role="status">公开目录无需密钥，也可直接填写模型名称。</small>
+  </div>
+  <small hidden id="goHelp">使用开通 Go 的工作区密钥。可填写模型 ID，或粘贴带 opencode-go/ 前缀的名称。<a href="https://opencode.ai/docs/console/go/" target="_blank" rel="noreferrer">查看官方说明</a></small>
+  <label>API 密钥<input id="key" type="password" autocomplete="off" placeholder="粘贴所选服务的密钥"></label>
+  <label><input id="remember" type="checkbox"> 在本机记住密钥，重启浏览器后自动使用</label>
+  <small id="keyHint">不勾选时仅本次浏览器会话有效。共用电脑请勿勾选。</small>
+  <p><small>测试仅发送一道固定算术题，可能消耗少量额度。测试不会保存设置。</small></p>
+  <div class="row"><button id="testConnection">测试连接</button><button id="save">保存设置</button><button id="forget">清除密钥</button></div>
+  <p id="connection" role="status"></p>
+</details>
+<label><input id="auto" type="checkbox" checked> 自动勾选答案，保留已答题</label>
+<label><input id="continuous" type="checkbox" checked> 连续做题 · 自动点“下一题”或“下一页”</label>
+<div id="submitOptions" hidden>
+  <label><input id="autoSubmit" type="checkbox"> 做完自动核对、提交答案并确认交卷</label>
+  <label id="continueOption" hidden><input id="continuePlan" type="checkbox" checked> 通过后回到已打开的学习中心，继续上次勾选的课程</label>
+  <small>交卷会消耗考试机会，无法撤回。核对题数和勾选情况不能保证答案正确。</small>
+</div>
+<p id="destination"></p>
+<p><small id="policy">请遵守考试规则。重新做会重新解答并替换原选择，不会重开考试。请保留两个窗口。</small></p>
+<section id="controls">
+  <div class="row"><button id="run" disabled>开始 AI 解题</button><button id="pause" hidden>暂停</button><button id="stop" hidden>停止</button></div>
+  <div class="row" id="extra" hidden>
+    <button id="redo">重新做一遍</button>
+    <button id="handIn">核对并提交答案</button>
+  </div>
+  <p id="status" role="status"></p>
+</section>
+<section id="list" aria-label="题目和解答"></section>
+<script type="module" src="quiz.js"></script>
+</html>

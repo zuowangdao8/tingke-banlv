@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>听课伴侣</title>
+<style>
+  body{margin:0;width:296px;padding:22px;color:#163931;background:#f7faf7;font:14px/1.6 "Microsoft YaHei",sans-serif}
+  header,footer{display:flex;align-items:center;justify-content:space-between}
+  header{font-size:12px;color:#45675e}
+  strong{color:#087466;background:#dcf1e9;padding:3px 10px;border-radius:12px}
+  h1{font-size:25px;margin:18px 0 4px}
+  p{margin:0 0 18px;min-height:45px;color:#48645d}
+  button{font:inherit;font-weight:bold;width:100%;padding:11px;background:#087466;color:white;cursor:pointer;border:0;border-radius:10px}
+  button:hover{background:#075c52}
+  #switch,#quiz,#closeOthers{background:#e0efe9;color:#075c52;margin-top:9px}
+  #closeOthers.conflict{background:#087466;color:white}
+  #cleanup{font-size:12px;margin-top:5px;color:#48645d}
+  button:disabled{opacity:.55;cursor:default}
+  footer{margin-top:16px;font-size:13px}
+  a{color:#07685b;text-underline-offset:4px}
+  #plan{background:white;border:1px solid #d9e4df;border-radius:10px;padding:10px;margin-bottom:10px}
+  #course{box-sizing:border-box;display:block;width:100%;font:inherit;color:inherit;padding:6px 8px;margin:4px 0 9px;border:1px solid #b4d3ca;border-radius:6px}
+  #direct{margin-bottom:9px}
+  #direct:not([hidden]) ~ #queue{background:#e0efe9;color:#075c52}
+  input{accent-color:#087466}
+  #method{margin-top:6px}
+  #method div{font-size:12px;color:#804b16;margin-top:5px}
+  small{display:block;border-top:1px solid #d9e4df;margin-top:16px;padding-top:12px;color:#536e66}
+</style>
+<header>内蒙古 · 会计继续教育 <strong id="state">检查中</strong></header>
+<h1>听课伴侣 <span id="version" style="font-size:12px;color:#48645d"></span></h1>
+<p id="tip" role="status">正在检查当前标签页…</p>
+<section id="plan">
+  <label id="chainOption"><input type="checkbox" id="chain"> <span id="chainText">每科学完自动考试、交卷并继续下一科</span></label>
+  <label id="current" hidden>当前课程<input id="course" maxlength="120" placeholder="请填写页面上显示的课程名"></label>
+  <label id="redoOption" hidden><input id="redo" type="checkbox"> 重新做一遍，替换已选答案</label>
+  <label id="continueOption" hidden><input id="continuePlan" type="checkbox" checked> 通过后回到已打开的学习中心，继续上次勾选的课程</label>
+  <div id="method" hidden>
+    <label><input type="radio" name="method" id="ai" checked> AI 做题</label>
+    <label><input type="radio" name="method" id="web"> 搜题（无需密钥）</label>
+    <div id="retryOption"><label><input type="checkbox" id="retry"> 未通过时自动重考，可能用完剩余机会</label></div>
+    <div id="notice"></div>
+  </div>
+</section>
+<button id="direct" hidden>进入本课考试并自动交卷</button>
+<button id="resume" hidden style="margin-bottom:9px">从当前页面继续</button>
+<button id="showExam" hidden style="margin-bottom:9px">显示做题窗口</button>
+<button id="queue" disabled>按课程列表连播</button>
+<button id="switch" disabled>开启后台连播</button>
+<button id="closeOthers" hidden>关闭其他听课页</button>
+<div id="cleanup" role="status" hidden></div>
+<button id="quiz" disabled>自动做题 · AI 与联网搜题设置</button>
+<footer>
+  <a href="https://nmg.chinaacc.com/neimenggu/zzq" target="_blank" rel="noreferrer">内蒙古网校入口 ↗</a>
+  <a href="https://www.chinaacc.com/jxjy/ksdt/all/sh20201016201834.shtml" target="_blank" rel="noreferrer">官方学习流程 ↗</a>
+</footer>
+<small>非官方工具 · 请遵守考试规则。自动交卷会消耗考试机会，答案可能有误。</small>
+<script type="module" src="popup.js"></script>
+</html>

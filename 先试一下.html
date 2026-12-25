@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听课伴侣 · 离线体验</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;color:#123d37;background:#f3f6ef;font:16px/1.75 "Microsoft YaHei",sans-serif}
+  main{width:min(92%,680px);margin:5vh auto 190px}
+  header,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header{border-bottom:1px solid #c8d8ce;padding:0 0 15px;font-size:14px}
+  h1{font-size:clamp(24px,5vw,34px);margin:26px 0 8px;line-height:1.4}
+  p{margin:0 0 18px;color:#4f6961}
+  video{display:block;width:100%;background:#113935;aspect-ratio:2;border-radius:16px 16px 0 0}
+  button{background:#087466;color:white;border:none;border-radius:10px;cursor:pointer;padding:12px 22px;font-family:inherit;font-size:15px}
+  button:hover{background:#095c50}button:disabled{opacity:.48;cursor:default}
+  nav{padding:4px 12px;background:#132c30;color:white;border-radius:0 0 16px 16px;font-size:14px;margin:0 0 18px}
+  nav button{background:none;font-size:18px;padding:7px 12px}
+  nav button:focus-visible{outline:2px solid white}
+  footer{border-top:1px solid #c8d8ce;padding-top:16px;font-size:14px;color:#4f6961}
+  a{color:#086859;text-underline-offset:4px}
+  #retry{background:transparent;color:#086859;text-decoration:underline;text-underline-offset:4px;padding:0}
+  dialog{border:0;border-radius:14px;padding:28px;color:#113935}dialog::backdrop{background:#082e29aa}
+  @media(max-width:1080px){header span{display:none}h1,main>p{max-width:calc(100% - 290px);font-size:14px}}
+  @media(max-height:760px){main{margin-top:12px}video{height:33vh}h1{margin-top:10px}nav{margin-bottom:8px}p{margin-bottom:8px}}
+</style>
+<main>
+  <header><b>听课伴侣</b><span>离线演示　/　不会记入学时</span></header>
+  <h1 id="heading">第 1 讲 · 试试自动切课</h1>
+  <p id="description">点左下角的 ▶ 播放 5 秒短片，再等 5 秒，助手会尝试点它右边的 ▶|。也可以先在右上角练习指定图标。</p>
+  <video src="demo/countdown.webm?1" muted playsinline preload="auto"></video>
+  <nav>
+    <div>
+      <button aria-label="上一讲" disabled>|◀</button>
+      <button id="play" aria-label="播放">▶</button>
+      <button id="next" aria-label="下一讲">▶|</button>
+    </div>
+    <label><input type="checkbox" id="prompt"> 播完时模拟弹窗</label>
+  </nav>
+  <footer>
+    <button id="retry" onclick="location.reload()">重新体验</button>
+    <span>准备好了？　<a href="安装说明.html">查看安装步骤 →</a></span>
+  </footer>
+</main>
+<dialog><p>这是练习弹窗。助手会等你自己处理。</p><form method="dialog"><button>我知道了</button></form></dialog>
+<script src="extension/play.js"></script>
+<script src="extension/assistant.js"></script>
+<script>
+  const video = document.querySelector('video');
+  const next = document.getElementById('next');
+  const play = document.getElementById('play');
+  play.onclick = video.onclick = () => video.paused ? video.play() : video.pause();
+  function sync() {
+    play.textContent = video.paused ? '▶' : 'Ⅱ';
+    play.setAttribute('aria-label', video.paused ? '播放' : '暂停');
+  }
+  video.addEventListener('play',sync);
+  video.addEventListener('pause',sync);
+  const helper = createLessonHelper(() => helper.destroy());
+  let lesson = 1;
+  next.onclick = () => {
+    if (lesson !== 1) return;
+    lesson = 2;
+    document.getElementById('heading').textContent = '第 2 讲 · 已到最后一讲';
+    document.getElementById('description').textContent = '这次没有下一讲了。视频播完后，助手会提示你检查课程目录。';
+    next.disabled = true;
+    video.src = 'demo/countdown.webm?2';
+  };
+  video.addEventListener('ended', () => {
+    if (document.getElementById('prompt').checked) document.querySelector('dialog').showModal();
+  });
+</script>
+</html>
